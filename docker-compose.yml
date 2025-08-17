@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: library
+      MYSQL_USER: library
+      MYSQL_PASSWORD: library123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/setup-mysql.sql:/docker-entrypoint-initdb.d/init-db.sql
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_TYPE=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=library
+      - DB_USER=library
+      - DB_PASSWORD=library123
+      - JWT_SECRET=test-secret-key
+      - JWT_EXPIRATION_HOURS=100
+      - RATE_LIMIT_REQUESTS=60
+      - RATE_LIMIT_DURATION=60
+    depends_on:
+      - mysql
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

@@ -31,7 +31,6 @@ func SetupRouter(db *gorm.DB) *gin.Engine {
 		{
 			auth.POST("/register", userController.Register)
 			auth.POST("/login", userController.Login)
-			auth.POST("/social-login", userController.SocialLogin)
 		}
 
 		// 图书查询路由

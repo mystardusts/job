@@ -34,11 +34,7 @@ type LoginRequest struct {
 	Password string `json:"password" binding:"required"`
 }
 
-// SocialLoginRequest 社交登录请求结构
-type SocialLoginRequest struct {
-	Token    string `json:"token" binding:"required"`
-	Provider string `json:"provider" binding:"required,oneof=google apple"`
-}
+
 
 // Register 用户注册
 func (uc *UserController) Register(c *gin.Context) {
@@ -140,93 +136,7 @@ func (uc *UserController) Login(c *gin.Context) {
 	})
 }
 
-// SocialLogin 社交登录（Google/Apple）
-func (uc *UserController) SocialLogin(c *gin.Context) {
-	var req SocialLoginRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
 
-	// 这里应该实现验证社交登录令牌的逻辑
-	// 为了简化，我们假设令牌已经验证，并且我们有用户信息
-	// 在实际应用中，你需要调用Google/Apple的API来验证令牌
-
-	// 模拟用户信息
-	userInfo := struct {
-		ID    string
-		Name  string
-		Email string
-	}{
-		ID:    "social_id_123", // 这应该是从社交登录API获取的ID
-		Name:  "Social User",   // 这应该是从社交登录API获取的名称
-		Email: "social@example.com", // 这应该是从社交登录API获取的邮箱
-	}
-
-	// 查找或创建用户
-	var user models.User
-	var result *gorm.DB
-
-	switch req.Provider {
-	case "google":
-		result = uc.DB.Where("google_id = ?", userInfo.ID).First(&user)
-		if result.Error != nil {
-			// 用户不存在，创建新用户
-			user = models.User{
-				Name:      userInfo.Name,
-				Email:     userInfo.Email,
-				GoogleID:  userInfo.ID,
-				Role:      models.RoleUser,
-				CreatedAt: time.Now(),
-				UpdatedAt: time.Now(),
-			}
-			result = uc.DB.Create(&user)
-			if result.Error != nil {
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
-				return
-			}
-		}
-	case "apple":
-		result = uc.DB.Where("apple_id = ?", userInfo.ID).First(&user)
-		if result.Error != nil {
-			// 用户不存在，创建新用户
-			user = models.User{
-				Name:      userInfo.Name,
-				Email:     userInfo.Email,
-				AppleID:   userInfo.ID,
-				Role:      models.RoleUser,
-				CreatedAt: time.Now(),
-				UpdatedAt: time.Now(),
-			}
-			result = uc.DB.Create(&user)
-			if result.Error != nil {
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
-				return
-			}
-		}
-	default:
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid provider"})
-		return
-	}
-
-	// 生成JWT令牌
-	token, err := utils.GenerateToken(user)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"message": "Social login successful",
-		"token":   token,
-		"user": gin.H{
-			"id":    user.ID,
-			"name":  user.Name,
-			"email": user.Email,
-			"role":  user.Role,
-		},
-	})
-}
 
 // GetProfile 获取用户个人资料
 func (uc *UserController) GetProfile(c *gin.Context) {

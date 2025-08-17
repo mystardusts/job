@@ -33,7 +33,7 @@ type Author struct {
 // BookCopy 图书副本模型
 type BookCopy struct {
 	gorm.Model
-	BookID       uint       `json:"book_id" gorm:"not null"`
+	BookID       uint       `json:"book_id" gorm:"type:bigint unsigned;not null"`
 	Book         Book       `json:"book,omitempty" gorm:"foreignKey:BookID"`
 	CopyNumber   int        `json:"copy_number" gorm:"not null"`
 	Status       string     `json:"status" gorm:"size:20;default:available"`
@@ -45,9 +45,9 @@ type BookCopy struct {
 // Borrowing 借阅记录模型
 type Borrowing struct {
 	gorm.Model
-	UserID       uint      `json:"user_id" gorm:"not null"`
+	UserID       uint      `json:"user_id" gorm:"type:bigint unsigned;not null"`
 	User         User      `json:"user,omitempty" gorm:"foreignKey:UserID"`
-	BookCopyID   uint      `json:"book_copy_id" gorm:"not null"`
+	BookCopyID   uint      `json:"book_copy_id" gorm:"type:bigint unsigned;not null"`
 	BookCopy     BookCopy  `json:"book_copy,omitempty" gorm:"foreignKey:BookCopyID"`
 	BorrowDate   time.Time `json:"borrow_date" gorm:"not null"`
 	DueDate      time.Time `json:"due_date" gorm:"not null"`
