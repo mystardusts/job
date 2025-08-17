@@ -8,6 +8,12 @@ services:
       MYSQL_DATABASE: library
       MYSQL_USER: library
       MYSQL_PASSWORD: library123
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    command: 
+      --character-set-server=utf8mb4 
+      --collation-server=utf8mb4_unicode_ci
+      --skip-character-set-client-handshake  # 新增的关键参数
     ports:
       - "3307:3306"
     volumes:
